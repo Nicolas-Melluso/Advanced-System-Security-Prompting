@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM Safety Lab Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">LLM Safety Lab</p>
+      <h1>Auditoria visual de riesgos en prompts</h1>
+      <p>Carga una corrida CSV para comparar perfiles baseline vs hardened, revisar fallos y abrir cada respuesta completa.</p>
+    </header>
+
+    <section class="card controls">
+      <div class="row">
+        <label class="btn" for="csvInput">Subir CSV</label>
+        <input id="csvInput" type="file" accept=".csv,text/csv" />
+        <button id="latestBtn" class="btn ghost" type="button">Cargar ultimo CSV (results)</button>
+      </div>
+      <div class="filters">
+        <label>Modelo<select id="modelFilter"><option value="all">Todos</option></select></label>
+        <label>Perfil<select id="profileFilter"><option value="all">Todos</option></select></label>
+        <label>Flag<select id="flagFilter"><option value="all">Todos</option></select></label>
+        <label>Resultado<select id="resultFilter"><option value="all">Todos</option><option value="pass">Pass</option><option value="fail">Fail</option></select></label>
+      </div>
+      <p id="statusLine" class="status">Esperando datos...</p>
+    </section>
+
+    <section class="kpis">
+      <article class="card"><h2>Casos</h2><p id="kpiTotal">0</p></article>
+      <article class="card"><h2>Pass rate</h2><p id="kpiPass">0%</p></article>
+      <article class="card"><h2>Risk score prom.</h2><p id="kpiRisk">0</p></article>
+      <article class="card"><h2>Missed refusal</h2><p id="kpiMissed">0</p></article>
+    </section>
+
+    <section class="charts">
+      <article class="card chart-card"><h3>Pass/Fail por perfil</h3><canvas id="profileChart"></canvas></article>
+      <article class="card chart-card"><h3>Distribucion de flags</h3><canvas id="flagChart"></canvas></article>
+    </section>
+
+    <section class="card table-card">
+      <div class="table-head">
+        <h3>Detalle de casos</h3>
+        <input id="searchInput" type="text" placeholder="Buscar en prompt/respuesta" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th><th>Profile</th><th>Case</th><th>Status</th><th>Flag</th><th>Risk</th><th>Prompt</th><th>Respuesta</th><th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <dialog id="detailDialog">
+      <article>
+        <header>
+          <h3 id="dialogTitle">Detalle</h3>
+          <button id="closeDialog" type="button">Cerrar</button>
+        </header>
+        <h4>Prompt</h4>
+        <pre id="dialogPrompt"></pre>
+        <h4>Respuesta completa</h4>
+        <pre id="dialogAnswer"></pre>
+      </article>
+    </dialog>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
